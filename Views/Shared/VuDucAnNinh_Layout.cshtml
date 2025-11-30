@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VuDucAnNinh_231230859</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/style.css"  />
+    <link rel="stylesheet" href="~/css/global.css" />
+    
+</head>
+<body>
+
+    <div class="warp">
+        <partial name="_VdanHeader" />
+        <!-- Begin Main -->
+        <div class="main">
+            @RenderBody()
+        </div>
+        <!-- End Main -->
+    </div>
+
+    <partial name="_VdanFooter" />
+   
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Load thanh điều hướng -->
+    <script>
+        $(document).ready(function () {
+            console.log("running...")
+            $('.menu ul').html('');
+            let item= `<li class="active"><a href="/" data-id="0" >Vũ Đức An Ninh</a></li>`;
+            $.ajax({
+                url:'/Home/VdanLoadLoaiHang',
+                datatype:'Json',
+                success:function(response){
+                    console.log(response);
+                    response.forEach(row =>{
+                        item += `<li><a href="#" data-id="${row.maLoai}">${row.tenLoai}</a></li>`
+                    })
+                    item += `</ul>`;
+                    $('.menu ul').html(item);
+                }
+            })
+        });
+    </script>
+
+    <!-- hiển thị sản phầm giá >100 -->
+    <script>
+        $(document).ready(function () {
+            hanghoas = [];
+            $('.content .section').html('');
+            let itemBox = ``;
+            $.ajax({
+                url:'/Home/VdanHangHoaByLoai',
+                datatype:'Json',
+                success:function(response){
+                    console.log(response);
+                    hanghoas=response;
+                    hanghoas.forEach(item=>{
+                        itemBox+=`
+                        <div class="grid_1_of_4 images_1_of_4">
+                            <a href="preview.html"><img src="images/${item.anh}" alt="" /></a>
+                            <h2>Lorem Ipsum is simply </h2>
+                            <div class="price-details">
+                                <div class="price-number">
+                                    <p><span class="rupees">$ ${item.gia}</span></p>
+                                </div>
+                                <div class="add-cart">
+                                    <h4><a href="preview.html">Add to Cart</a></h4>
+                                </div>
+                                <div class="clear"></div>
+                            </div>
+                        </div>
+                        `;
+
+                    });
+                    $('.content .section').html(itemBox);
+
+                }
+            })
+        });
+
+    </script>
+
+    <!-- lọc theo loại trên thanh điều hướng -->
+    <script>
+        $(document).on('click','.menu ul li a', function(e){
+            e.preventDefault();
+            let maLoai=$(this).attr('data-id');
+            let data = hanghoas.filter(x=>x.maLoai==maLoai);
+            if(maLoai==0){
+                data=hanghoas;
+            }
+            $('.content .section').html('');
+            let itemBox = ``;
+            data.forEach(item=>{
+                itemBox+=`
+                <div class="grid_1_of_4 images_1_of_4">
+                    <a href="preview.html"><img src="images/${item.anh}" alt="" /></a>
+                    <h2>Lorem Ipsum is simply </h2>
+                    <div class="price-details">
+                        <div class="price-number">
+                            <p><span class="rupees">$ ${item.gia}</span></p>
+                        </div>
+                        <div class="add-cart">
+                            <h4><a href="preview.html">Add to Cart</a></h4>
+                        </div>
+                        <div class="clear"></div>
+                    </div>
+                </div>
+                `;
+
+            });
+            $('.content .section').html(itemBox);
+
+        })
+    </script>
+
+</body>
+</html>
